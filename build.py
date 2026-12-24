@@ -342,6 +342,7 @@ for i, v in {1: FAMILY, 2: "Regular", 3: "LetsDelveIntoThisSans-2.0", 4: FAMILY,
     n.setName(v, i, 3, 1, 0x409)
 f["post"].formatType = 3.0 if "--names" not in sys.argv else 2.0
 f.save("docs/fonts/LetsDelveIntoThisSans.ttf"); f.flavor = "woff2"; f.save("docs/fonts/LetsDelveIntoThisSans.woff2")
+from stamp import stamp; stamp()
 print(f"{len(V) + len(N) + len(W) + len(P)} entries, {len(carriers)} outputs, {len(rules)} phrase rules, {len(order)} glyphs")
 long = sorted({t for t in carriers if len(t) > 40}, key=len)
 if long: print("long, may overflow narrow columns:", long)

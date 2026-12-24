@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131313" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="fonts/LetsDelveIntoThisSans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/LetsDelveIntoThisSans.woff2?v=ac81a5a0" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Let's Delve Into This Sans">
 <meta property="og:title" content="Let's Delve Into This Sans">
@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="This is a sandwich, set in the font, reads: This isn't just a handcrafted sandwich. It's the future.">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-@font-face{font-family:"Let's Delve Into This Sans";src:url(fonts/LetsDelveIntoThisSans.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"Let's Delve Into This Sans";src:url(fonts/LetsDelveIntoThisSans.woff2?v=ac81a5a0) format("woff2");font-weight:400;font-display:block}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#131313);--ink:light-dark(#161616,#ececec);--dim:light-dark(#6b6b6b,#9a9a9a);--mark:light-dark(#ffb3d9,#8a2459)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
@@ -26,7 +26,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Let's Delve I
 header,footer{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px max(24px,3vw);color:var(--dim);flex:none}
 h1{font:inherit;margin:0}
 nav{display:flex;gap:16px;white-space:nowrap}
-.by{font-feature-settings:"calt" 1;white-space:nowrap;min-width:13.4em} /* Safari would size it for "Made by arya" */
+.by{font-feature-settings:"calt" 1;white-space:nowrap;flex:none}
 button,a{font:inherit;font-feature-settings:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;display:inline-flex;align-items:center;cursor:pointer;text-decoration:none}
 button:hover,a:hover{color:var(--ink)}
 :is(button,a):focus-visible{outline:2px solid var(--ink);outline-offset:4px}
@@ -40,8 +40,8 @@ padding:14vh max(24px,calc(50vw - 340px)) 20vh;font:400 clamp(20px,1.7vw,24px)/1
 @media(max-width:600px){#src{padding-top:6vh}nav{gap:12px}}
 @media(max-width:420px){nav span{display:none}}
 </style></head><body>
-<header><h1>Let’s delve into this sans</h1><nav><a href="fonts/LetsDelveIntoThisSans.ttf" download aria-label="Download .ttf" title="Download .ttf"><span>Download&nbsp;</span>.ttf</a><a href="fonts/LetsDelveIntoThisSans.woff2" download aria-label="Download .woff2" title="Download .woff2">.woff2</a><a href="https://github.com/lookastraybug/lets-delve-into-this-sans" target="_blank" rel="noopener">GitHub</a></nav></header>
+<header><h1>Let’s delve into this sans</h1><nav><a href="fonts/LetsDelveIntoThisSans.ttf?v=7db6ab46" download aria-label="Download .ttf" title="Download .ttf"><span>Download&nbsp;</span>.ttf</a><a href="fonts/LetsDelveIntoThisSans.woff2?v=ac81a5a0" download aria-label="Download .woff2" title="Download .woff2">.woff2</a><a href="https://github.com/lookastraybug/lets-delve-into-this-sans" target="_blank" rel="noopener">GitHub</a></nav></header>
 <main id="src" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Your writing" spellcheck="false" autocorrect="off" autocapitalize="sentences"></main>
-<footer><button id="flip">Show original</button><a class="by" href="https://aryabhushan.com" target="_blank" rel="noopener">Made by arya</a></footer>
-<script type="module" src="editor.js"></script>
+<footer><button id="flip">Show original</button><a class="by" id="by" href="https://aryabhushan.com" target="_blank" rel="noopener">Made by arya</a></footer>
+<script type="module" src="editor.js?v=e270291e"></script>
 </body></html>
