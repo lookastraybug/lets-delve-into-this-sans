@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Let's Delve Into This Sans</title>
+<meta name="claude:search" content="A minimal writing page set in Let's Delve Into This Sans, a parody font that shows plain human writing as AI slop. Type on a blank page and watch words inflate, or switch back to the original. Black on white, one column, nothing else. The reverse of slop-detecting fonts.">
+<meta name="description" content="A font that shows whatever you write as AI slop.">
+<style>
+@font-face{font-family:"Let's Delve Into This Sans";src:url(fonts/LetsDelveIntoThisSans.woff2) format("woff2");font-weight:100 900;font-display:block}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131313);--ink:light-dark(#161616,#ececec);--dim:light-dark(#6b6b6b,#9a9a9a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Let's Delve Into This Sans",Inter,sans-serif;font-feature-settings:"calt" 0;display:flex;flex-direction:column}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px max(24px,3vw);color:var(--dim);flex:none}
+h1{font:inherit;margin:0}
+button,a{font:inherit;font-feature-settings:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;display:inline-flex;align-items:center;cursor:pointer;text-decoration:none}
+button:hover,a:hover{color:var(--ink)}
+:is(button,a):focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+textarea{flex:1;min-height:0;width:100%;border:0;outline:0;resize:none;background:none;color:inherit;caret-color:#ff3d9a;
+padding:14vh max(24px,calc(50vw - 340px)) 20vh;font:400 clamp(20px,1.7vw,24px)/1.6 "Let's Delve Into This Sans",Inter,sans-serif;font-feature-settings:"calt" 1}
+textarea.original{font-feature-settings:"calt" 0}
+textarea::placeholder{color:var(--dim);opacity:1;font-feature-settings:"calt" 0}
+::selection{background:#ff8cc6;color:#161616}
+@media(max-width:600px){textarea{padding-top:6vh}}
+</style></head><body>
+<header><h1>Let’s delve into this sans</h1><a href="https://github.com/lookastraybug/lets-delve-into-this-sans">GitHub</a></header>
+<textarea id="src" aria-label="Your writing" placeholder="Write something" spellcheck="false" autocomplete="off"></textarea>
+<footer><button id="flip">Show original</button></footer>
+<script>{
+const src=document.getElementById("src"),flip=document.getElementById("flip"),KEY="delve.text";
+let t=null;try{t=localStorage.getItem(KEY)}catch{}
+src.value=t??"This is a test. I think the font is good, but my boss said the idea is bad.";
+src.oninput=()=>{try{localStorage.setItem(KEY,src.value)}catch{}};
+const show=o=>{src.classList.toggle("original",o);flip.textContent=o?"Show slop":"Show original"};
+flip.onclick=()=>{show(!src.classList.contains("original"));if(matchMedia("(pointer:fine)").matches)src.focus()};
+if(matchMedia("(pointer:fine)").matches){src.focus();src.setSelectionRange(src.value.length,src.value.length)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({t:src.value,o:src.classList.contains("original")}));
+hot?.ready?.(d=>{if(d?.t!=null){src.value=d.t;show(!!d.o)}});
+}</script>
+</body></html>
