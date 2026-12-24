@@ -1,7 +1,7 @@
 // A plain-text editor that breaks its own lines.
 // Browsers decide where to wrap by measuring words one at a time, but this font changes words depending on
 // their neighbours. So lines are measured whole here, and each one is laid out as its own block.
-const src = document.getElementById("src"), flip = document.getElementById("flip"), KEY = "delve.text";
+const src = document.getElementById("src"), page = document.getElementById("page"), was = document.getElementById("was"), flip = document.getElementById("flip"), KEY = "delve.text";
 const FAMILY = `"Let's Delve Into This Sans"`;
 let text = "This is a test. I think the font is good, but my boss said the idea is bad.";
 try { text = localStorage.getItem(KEY) ?? text } catch {}
@@ -43,7 +43,7 @@ const measure = () => {
   const c = getComputedStyle(src), f = `${c.fontWeight} ${c.fontSize} ${FAMILY}`;
   const r = src.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight);
   if (f === font && r === room) return false;
-  if (f !== font) widths = new Map();
+  if (f !== font) { widths = new Map(); plain = new Map() }
   if (widths.size > 20000) widths.clear();
   broken = new Map(); font = f; room = r; pen.font = f; probe.style.fontSize = c.fontSize; probe.style.fontWeight = c.fontWeight;
   document.body.append(probe); choose();
@@ -63,7 +63,7 @@ const draw = () => {
   });
   while (src.children.length > want.length) src.lastChild.remove();
   for (const n of [...src.childNodes]) if (n.nodeName !== "DIV") n.remove();
-  lines = want;
+  lines = want; wipe();
   src.classList.toggle("empty", !text);
 };
 
@@ -88,9 +88,9 @@ const place = o => {
 };
 const select = (a, b = a) => {
   getSelection().setBaseAndExtent(...place(a), ...place(b));
-  const [n] = place(b), el = n.nodeType === 3 ? n.parentNode : n, r = el.getBoundingClientRect(), v = src.getBoundingClientRect();
-  if (r.bottom > v.bottom - 24) src.scrollTop += r.bottom - v.bottom + 24;
-  else if (r.top < v.top) src.scrollTop -= v.top - r.top;
+  const [n] = place(b), el = n.nodeType === 3 ? n.parentNode : n, r = el.getBoundingClientRect(), v = page.getBoundingClientRect();
+  if (r.bottom > v.bottom - 24) page.scrollTop += r.bottom - v.bottom + 24;
+  else if (r.top < v.top) page.scrollTop -= v.top - r.top;
 };
 
 // ---- pointing at text
@@ -106,18 +106,80 @@ const edge = (l, i) => {                                  // where the cursor si
   return Math.min(spot.getBoundingClientRect().left, end);
 };
 const highlight = () => {
-  const c = original ? null : caret();
+  const c = original || composing ? null : caret(), on = new Map();
+  if (c && c.lo < c.hi) for (const l of lines) {
+    const stop = l.at + l.s.length;
+    if (c.lo > stop || c.hi <= l.at) continue;
+    const from = Math.max(0, c.lo - l.at), to = Math.min(l.s.length, c.hi - l.at), left = l.el.getBoundingClientRect().left;
+    const a = edge(l, from) - left, more = c.hi > stop || (c.hi === stop && l.s.endsWith(" "));
+    on.set(l, { from, to, a, b: Math.max(a, edge(l, to) - left) + (more ? 6 : 0) });
+  }
+  reveal(on);
   for (const l of lines) {
-    const stop = l.at + l.s.length, on = c && c.lo < c.hi && c.lo <= stop && c.hi > l.at;
-    l.el.classList.toggle("lit", !!on);
-    if (!on) continue;
-    const left = l.el.getBoundingClientRect().left, a = edge(l, Math.max(0, c.lo - l.at)) - left;
-    const b = edge(l, Math.min(l.s.length, c.hi - l.at)) - left, more = c.hi > stop || (c.hi === stop && l.s.endsWith(" "));
-    l.el.style.setProperty("--from", a + "px");
-    l.el.style.setProperty("--to", Math.max(0, b - a) + (more ? 6 : 0) + "px");
+    const h = on.get(l);
+    l.el.classList.toggle("lit", !!h);
+    if (!h) continue;
+    l.el.style.setProperty("--from", h.a + "px");
+    l.el.style.setProperty("--to", h.b - h.a + "px");
   }
 };
 document.addEventListener("selectionchange", highlight);
+
+// ---- the original words, shown over the slop while it is selected
+// They lie on top of the text, never in it, and stay inside the highlight, so nothing else moves. Each word has a
+// patch that hides its slop and the word itself, and both fade.
+let plain = new Map(), covers = new Map();
+const WORDS = /\s*\S+\s*/g;
+const plainly = list => {                                 // widths of words as typed, measured in one go
+  const rest = [...new Set(list)].filter(w => !plain.has(w));
+  if (!rest.length) return;
+  const box = document.createElement("div");
+  box.className = "ruler";
+  box.append(...rest.map(w => Object.assign(document.createElement("span"), { textContent: w })));
+  was.append(box);
+  rest.forEach((w, i) => plain.set(w, box.children[i].getBoundingClientRect().width));
+  box.remove();
+};
+const reveal = on => {
+  const view = page.getBoundingClientRect(), want = new Map(), rows = [];
+  for (const [l, h] of on) {
+    const r = l.el.getBoundingClientRect();
+    if (r.bottom < view.top - view.height || r.top > view.bottom + view.height) continue;
+    const words = [];
+    for (const m of l.s.matchAll(WORDS)) {
+      const i = Math.max(m.index, h.from), j = Math.min(m.index + m[0].length, h.to);
+      if (i < j) words.push({ key: l.at + m.index, s: l.s.slice(i, j), x: i === h.from ? h.a : edge(l, i) - r.left });
+    }
+    rows.push({ words, end: h.b, left: l.el.offsetLeft, top: l.el.offsetTop, tall: l.el.offsetHeight });
+  }
+  plainly(rows.flatMap(r => r.words.map(w => w.s)));
+  for (const { words, end, left, top, tall } of rows) {
+    if (!words.length) continue;
+    const from = words[0].x, total = words.reduce((n, w) => n + plain.get(w.s), 0) - (/\s$/.test(words.at(-1).s) ? 6 : 0);
+    const squeeze = Math.min(1, (end - from) / total);    // now and then the slop is the shorter one
+    let x = from;
+    words.forEach((w, k) => {
+      want.set(w.key, { s: w.s, patch: `left:${left + w.x}px;top:${top}px;width:${Math.max(0, (words[k + 1]?.x ?? end) - w.x)}px;height:${tall}px`,
+        word: `left:${left}px;top:${top}px;transform:translateX(${x}px) scaleX(${squeeze})` });
+      x += plain.get(w.s) * squeeze;
+    });
+  }
+  const fresh = [];
+  for (const [k, c] of want) {
+    let two = covers.get(k);
+    if (!two) { two = [document.createElement("div"), document.createElement("span")]; was.append(...two); covers.set(k, two); fresh.push(two) }
+    else for (const el of two) el.classList.add("on");
+    if (two[1].textContent !== c.s) two[1].textContent = c.s;
+    two[0].style.cssText = c.patch; two[1].style.cssText = c.word;
+  }
+  if (fresh.length) { was.offsetWidth; for (const el of fresh.flat()) el.classList.add("on") }
+  for (const [k, two] of covers) if (!want.has(k) && two[0].classList.contains("on")) {
+    for (const el of two) el.classList.remove("on");
+    setTimeout(() => { if (!two[0].classList.contains("on") && covers.get(k) === two) { covers.delete(k); two[0].remove(); two[1].remove() } }, 250);
+  }
+};
+const wipe = () => { was.replaceChildren(); covers = new Map() };
+page.addEventListener("scroll", () => { if (covers.size) highlight() }, { passive: true });
 const nearest = (l, x) => {
   const n = l.s.trimEnd().length;
   let best = 0, gap = Infinity;
@@ -135,8 +197,6 @@ let drag = null, goal = null;
 src.addEventListener("mousedown", e => {
   goal = null;
   if (!mine() || e.button || e.ctrlKey) return;
-  const box = src.getBoundingClientRect();
-  if (e.clientX > box.left + src.clientWidth) return;     // the scrollbar
   e.preventDefault(); src.focus({ preventScroll: true });
   const o = under(e.clientX, e.clientY), c = caret();
   if (e.shiftKey && c) { drag = { from: [c.a, c.a], n: 1 }; return select(c.a, o) }
@@ -218,15 +278,15 @@ src.addEventListener("beforeinput", e => {
 src.addEventListener("compositionstart", () => { composing = true });
 src.addEventListener("compositionend", () => setTimeout(() => {
   composing = false;
-  const s = getSelection(), old = lines, was = text;
+  const s = getSelection(), old = lines, before = text;
   let out = "", at = null;
   [...src.childNodes].forEach((n, i) => {
     const l = old.find(l => l.el === n), t = clean(n.textContent);
     if (n.contains(s.focusNode)) at = out.length + (s.focusNode.nodeType === 3 ? s.focusOffset : t.length);
     out += t;
-    if (!l || was[l.at + l.s.length] === "\n") out += i < src.childNodes.length - 1 ? "\n" : "";
+    if (!l || before[l.at + l.s.length] === "\n") out += i < src.childNodes.length - 1 ? "\n" : "";
   });
-  past.push({ text: was, a: at ?? 0, b: at ?? 0 }); next = [];
+  past.push({ text: before, a: at ?? 0, b: at ?? 0 }); next = [];
   text = out; draw(); select(Math.min(at ?? out.length, out.length)); save();
 }));
 src.addEventListener("keydown", e => {
@@ -246,12 +306,12 @@ src.addEventListener("dragstart", e => e.preventDefault());
 // ---- page
 const redraw = () => {
   const c = document.activeElement === src ? caret() : null;
-  draw(); if (c) select(c.a, c.b);
+  draw(); if (c) { select(c.a, c.b); highlight() }
 };
 const show = o => {
   const c = caret();
   original = o; src.classList.toggle("original", o); flip.textContent = o ? "Show slop" : "Show original";
-  draw(); if (c) select(c.a, c.b);
+  draw(); if (c) { select(c.a, c.b); highlight() }
 };
 const desk = matchMedia("(pointer:fine)").matches;
 flip.onclick = () => { show(!original); if (desk) src.focus() };
