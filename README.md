@@ -14,7 +14,7 @@ There is no model and no JavaScript. The swaps are OpenType rules inside the fon
 
 ## Use it
 
-**On the web:** download [the .woff2](docs/fonts/LetsDelveIntoThisSans.woff2) (77 KB).
+**On the web:** download [the .woff2](docs/fonts/LetsDelveIntoThisSans.woff2) (78 KB).
 
 ```css
 @font-face {
