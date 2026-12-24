@@ -18,14 +18,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <style>
 @font-face{font-family:"Let's Delve Into This Sans";src:url(fonts/LetsDelveIntoThisSans.woff2) format("woff2");font-weight:400;font-display:block}
-:root{color-scheme:light dark;--bg:light-dark(#fff,#131313);--ink:light-dark(#161616,#ececec);--dim:light-dark(#6b6b6b,#9a9a9a)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131313);--ink:light-dark(#161616,#ececec);--dim:light-dark(#6b6b6b,#9a9a9a);--mark:light-dark(#ffb3d9,#8a2459)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Let's Delve Into This Sans",Inter,sans-serif;font-feature-settings:"calt" 0;display:flex;flex-direction:column}
 header,footer{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px max(24px,3vw);color:var(--dim);flex:none}
 h1{font:inherit;margin:0}
-nav{display:flex;gap:16px}
+nav{display:flex;gap:16px;white-space:nowrap}
+.by{font-feature-settings:"calt" 1;white-space:nowrap;min-width:13.4em} /* Safari would size it for "Made by arya" */
 button,a{font:inherit;font-feature-settings:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;display:inline-flex;align-items:center;cursor:pointer;text-decoration:none}
 button:hover,a:hover{color:var(--ink)}
 :is(button,a):focus-visible{outline:2px solid var(--ink);outline-offset:4px}
@@ -33,11 +34,14 @@ button:hover,a:hover{color:var(--ink)}
 padding:14vh max(24px,calc(50vw - 340px)) 20vh;font:400 clamp(20px,1.7vw,24px)/1.6 "Let's Delve Into This Sans",Inter,sans-serif;font-feature-settings:"calt" 1}
 #src.original{font-feature-settings:"calt" 0;white-space:pre-wrap;overflow-wrap:anywhere}
 #src.empty div::before{content:"Write something";color:var(--dim);font-feature-settings:"calt" 0;float:left;height:0;pointer-events:none}
-::selection{background:#ff8cc6;color:#161616}
-@media(max-width:600px){#src{padding-top:6vh}}
+::selection{background:var(--mark)}
+#src:not(.original)::selection,#src:not(.original) ::selection{background:transparent}
+.lit{background:linear-gradient(var(--mark),var(--mark)) var(--from) 0/var(--to) 100% no-repeat}
+@media(max-width:600px){#src{padding-top:6vh}nav{gap:12px}}
+@media(max-width:420px){nav span{display:none}}
 </style></head><body>
-<header><h1>Let’s delve into this sans</h1><a href="https://github.com/lookastraybug/lets-delve-into-this-sans" target="_blank" rel="noopener">GitHub</a></header>
+<header><h1>Let’s delve into this sans</h1><nav><a href="fonts/LetsDelveIntoThisSans.ttf" download aria-label="Download .ttf" title="Download .ttf"><span>Download&nbsp;</span>.ttf</a><a href="fonts/LetsDelveIntoThisSans.woff2" download aria-label="Download .woff2" title="Download .woff2">.woff2</a><a href="https://github.com/lookastraybug/lets-delve-into-this-sans" target="_blank" rel="noopener">GitHub</a></nav></header>
 <main id="src" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Your writing" spellcheck="false" autocorrect="off" autocapitalize="sentences"></main>
-<footer><button id="flip">Show original</button><nav><a href="fonts/LetsDelveIntoThisSans.ttf" download>Download .ttf</a><a href="fonts/LetsDelveIntoThisSans.woff2" download>.woff2</a></nav></footer>
+<footer><button id="flip">Show original</button><a class="by" href="https://aryabhushan.com" target="_blank" rel="noopener">Made by arya</a></footer>
 <script type="module" src="editor.js"></script>
 </body></html>

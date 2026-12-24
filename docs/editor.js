@@ -93,6 +93,74 @@ const select = (a, b = a) => {
   else if (r.top < v.top) src.scrollTop -= v.top - r.top;
 };
 
+// ---- pointing at text
+// Safari also sizes the selection highlight, and works out what was clicked, from the width of the words before
+// they were swapped. It does know where the cursor goes, so both are worked out from that.
+const spot = document.createRange();
+const edge = (l, i) => {                                  // where the cursor sits before character i of a line
+  const n = l.el.firstChild, left = l.el.getBoundingClientRect().left;
+  if (!i || n.nodeType !== 3) return left;
+  const end = left + width(l.s);
+  if (i >= l.s.trimEnd().length) return end;
+  spot.setStart(n, i); spot.collapse(true);
+  return Math.min(spot.getBoundingClientRect().left, end);
+};
+const highlight = () => {
+  const c = original ? null : caret();
+  for (const l of lines) {
+    const stop = l.at + l.s.length, on = c && c.lo < c.hi && c.lo <= stop && c.hi > l.at;
+    l.el.classList.toggle("lit", !!on);
+    if (!on) continue;
+    const left = l.el.getBoundingClientRect().left, a = edge(l, Math.max(0, c.lo - l.at)) - left;
+    const b = edge(l, Math.min(l.s.length, c.hi - l.at)) - left, more = c.hi > stop || (c.hi === stop && l.s.endsWith(" "));
+    l.el.style.setProperty("--from", a + "px");
+    l.el.style.setProperty("--to", Math.max(0, b - a) + (more ? 6 : 0) + "px");
+  }
+};
+document.addEventListener("selectionchange", highlight);
+const nearest = (l, x) => {
+  const n = l.s.trimEnd().length;
+  let best = 0, gap = Infinity;
+  for (let i = 0; i <= n; i++) { const d = Math.abs(edge(l, i) - x); if (d <= gap) { gap = d; best = i } }
+  return l.at + best;
+};
+const under = (x, y) => nearest(lines.find(l => y < l.el.getBoundingClientRect().bottom) ?? lines.at(-1), x);
+const mine = () => ruler === byCanvas && !original;
+const around = (o, n) => {                                // the word, or the paragraph, at an offset
+  if (n > 2) { const a = text.lastIndexOf("\n", o - 1) + 1, b = text.indexOf("\n", o); return [a, b < 0 ? text.length : b] }
+  const a = o - text.slice(0, o).match(/[\p{L}\p{N}'\u2019]*$/u)[0].length, b = o + text.slice(o).match(/^[\p{L}\p{N}'\u2019]*/u)[0].length;
+  return [a, b];
+};
+let drag = null, goal = null;
+src.addEventListener("mousedown", e => {
+  goal = null;
+  if (!mine() || e.button || e.ctrlKey) return;
+  const box = src.getBoundingClientRect();
+  if (e.clientX > box.left + src.clientWidth) return;     // the scrollbar
+  e.preventDefault(); src.focus({ preventScroll: true });
+  const o = under(e.clientX, e.clientY), c = caret();
+  if (e.shiftKey && c) { drag = { from: [c.a, c.a], n: 1 }; return select(c.a, o) }
+  const from = e.detail > 1 ? around(o, e.detail) : [o, o];
+  drag = { from, n: e.detail }; select(...from);
+});
+addEventListener("mousemove", e => {
+  if (!drag) return;
+  if (!(e.buttons & 1)) { drag = null; return }
+  const o = under(e.clientX, e.clientY), [a, b] = drag.n > 1 ? around(o, drag.n) : [o, o];
+  a < drag.from[0] ? select(drag.from[1], a) : select(drag.from[0], Math.max(b, drag.from[1]));
+});
+addEventListener("mouseup", () => { drag = null });
+src.addEventListener("keydown", e => {
+  const d = { ArrowUp: -1, ArrowDown: 1 }[e.key], c = caret();
+  if (!d || !c || !mine() || composing || e.metaKey || e.ctrlKey || e.altKey) { if (e.key !== "Shift") goal = null; return }
+  e.preventDefault();
+  let i = lines.length - 1;
+  while (i && lines[i].at > c.b) i--;
+  goal ??= edge(lines[i], c.b - lines[i].at);
+  const l = lines[i + d], o = l ? nearest(l, goal) : d < 0 ? 0 : text.length;
+  select(e.shiftKey ? c.a : o, o);
+});
+
 // ---- editing
 let past = [], next = [], last = "";
 const save = () => { try { localStorage.setItem(KEY, text) } catch {} };
