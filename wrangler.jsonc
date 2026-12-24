@@ -1,0 +1,14 @@
+// Let's Delve Into This Sans website on Cloudflare. It is plain HTML with no
+// build step, so the files in docs/ are uploaded as they are: npx wrangler@4 deploy
+{
+  "name": "delvesans",
+  "compatibility_date": "2026-12-24",
+  "assets": {
+    "directory": "./docs",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "delvesans.straybug.com", "custom_domain": true }
+  ],
+  "workers_dev": false
+}
