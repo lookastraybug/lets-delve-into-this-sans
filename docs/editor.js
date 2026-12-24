@@ -315,14 +315,7 @@ const show = o => {
 };
 const desk = matchMedia("(pointer:fine)").matches;
 flip.onclick = () => { show(!original); if (desk) src.focus() };
-const by = document.getElementById("by");
-const fit = () => {                                       // Safari sizes the credit for "Made by arya", not for what it shows
-  const c = getComputedStyle(by);
-  pen.font = `${c.fontWeight} ${c.fontSize} ${FAMILY}`; probe.style.fontSize = c.fontSize;
-  by.style.width = ruler(by.textContent) + "px";
-  font = "";                                              // the pen is set for the credit now, so measure() has to set it back
-};
-const ready = () => { font = ""; measure(); fit(); measure(); redraw() };
+const ready = () => { font = ""; measure(); redraw() };
 measure(); draw();
 document.fonts.load(`20px ${FAMILY}`).then(ready, () => {});
 new ResizeObserver(() => { if (!composing && measure()) redraw() }).observe(src);
